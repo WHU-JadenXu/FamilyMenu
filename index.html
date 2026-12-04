@@ -264,7 +264,7 @@
               <button onclick="copyGeminiPrompt()" class="text-xs font-semibold" style="color: var(--accent);">复制提示词</button>
             </div>
             <textarea id="raw-recipe-text" rows="5" class="ios-input w-full p-3 text-sm leading-relaxed"
-              placeholder="把网上的菜谱截图发给 Gemini 识别后，把结果直接粘在这里..."></textarea>
+              placeholder="把菜名或截图 + 提示词发给 Gemini，让它搜出做法后把 JSON 粘在这里（支持一次粘贴多道菜）..."></textarea>
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <label class="btn-gray px-3.5 py-1.5 text-xs">
@@ -586,6 +586,16 @@
           <input id="cfg-ai-key" type="password" placeholder="AI API Key（仅存本机）" class="ios-input w-full px-3 py-2 text-xs font-mono" />
           <button onclick="saveSettings(); closeSheet('sheet-cloud');" class="btn-soft w-full py-2 text-xs">保存并关闭</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Image Zoom Lightbox -->
+    <div id="lightbox" class="hidden fixed inset-0 z-[65] bg-black/82 backdrop-blur-md flex flex-col items-center justify-center p-5 gap-4" onclick="closeLightbox()">
+      <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/15 text-white text-sm font-bold flex items-center justify-center absolute top-5 right-5 hover:bg-white/25 transition">✕</button>
+      <img id="lightbox-img" alt="菜品大图" onclick="event.stopPropagation()" class="animate-sheet max-w-[92vw] max-h-[76vh] rounded-3xl object-contain shadow-2xl bg-[#EAE9E5]" />
+      <div class="flex items-center gap-3" onclick="event.stopPropagation()">
+        <span id="lightbox-caption" class="text-white text-base font-bold"></span>
+        <button id="lightbox-recipe-btn" onclick="openRecipeFromLightbox()" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-white/18 text-white hover:bg-white/28 transition">看食谱 ›</button>
       </div>
     </div>
 
@@ -916,7 +926,7 @@
 
         return `
           <div onclick="openDetailSheet('${r.id}')" class="dish-row">
-            <div class="relative w-[86px] h-[86px] rounded-xl overflow-hidden shrink-0" style="background: var(--fill);">
+            <div onclick="event.stopPropagation(); openLightbox('${r.id}')" title="点击放大查看图片" class="relative w-[86px] h-[86px] rounded-xl overflow-hidden shrink-0 cursor-zoom-in active:scale-95 transition-transform" style="background: var(--fill);">
               <img src="${getDishCover(r)}" alt="${escapeHtml(r.name)}" class="w-full h-full object-cover" />
             </div>
             <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
@@ -1117,7 +1127,7 @@
       document.getElementById('detail-body').innerHTML = `
         <div class="space-y-4">
           <div class="flex items-center gap-3.5 pr-8">
-            <img src="${getDishCover(r)}" class="rounded-2xl object-cover shrink-0" style="width:72px;height:72px;" />
+            <img onclick="openLightbox('${r.id}')" title="点击放大查看图片" src="${getDishCover(r)}" class="rounded-2xl object-cover shrink-0 cursor-zoom-in active:scale-95 transition-transform" style="width:72px;height:72px;" />
             <div class="min-w-0 flex-1">
               <h2 class="text-lg font-bold truncate">${escapeHtml(r.name)}</h2>
               <p class="text-xs mt-0.5" style="color: var(--label-2);">${escapeHtml(r.category)} · ${r.status==='wishlist' ? '想做待解锁' : '已解锁'}</p>
@@ -1221,7 +1231,8 @@
     }
 
     function copyGeminiPrompt() {
-      copyToClipboard(`请识别这张菜谱截图，返回纯 JSON：\n{"name":"菜名","category":"纯荤|半荤|素菜|炸锅烤箱|汤羹|主食|甜品","ingredients":["食材 用量"],"steps":["步骤1"],"tips":"小贴士"}`, '已复制给 Gemini 的提示词');
+      const p = `请根据我发给你的菜名、成品图或菜谱截图（如果只给了菜名或成品图，请先搜索一份最适合两人居家制作、零失败的家常做法），仅返回纯 JSON（如果有多道菜请返回 JSON 数组），方便一键导入「901小灶」：\n{"name":"菜名","category":"从[纯荤,半荤,素菜,炸锅烤箱,汤羹,主食,甜品]中选一个","ingredients":["主要食材 用量","调料 用量"],"steps":["步骤1","步骤2","步骤3"],"tips":"一句话避坑小贴士"}`;
+      copyToClipboard(p, '已复制提示词！发菜名或截图给 Gemini 即可自动搜做法');
     }
 
     function handleScanFile(e) {
@@ -1243,6 +1254,32 @@
     async function runSmartImport() {
       const raw = document.getElementById('raw-recipe-text').value.trim();
       if (raw) {
+        // Support batch JSON array [{...}, {...}] from Gemini!
+        const arrMatch = raw.match(/\[[\s\S]*\]/);
+        if (arrMatch && arrMatch[0].includes('"name"')) {
+          try {
+            const arr = JSON.parse(arrMatch[0]);
+            if (Array.isArray(arr) && arr.length > 1 && arr[0].name) {
+              const added = arr.filter(x => x && x.name).map((d, i) => {
+                const cat = normalizeCat(d.category);
+                const validCat = ['纯荤','半荤','素菜','炸锅烤箱','汤羹','主食','甜品'].includes(cat) ? cat : '半荤';
+                return {
+                  id: 'r_' + (Date.now() + i), name: String(d.name).trim(),
+                  category: validCat, status: 'wishlist', fav: false, cookedCount: 0,
+                  sticker: d.sticker || guessSticker(validCat), photo: '',
+                  ingredients: Array.isArray(d.ingredients) ? d.ingredients : [],
+                  steps: Array.isArray(d.steps) ? d.steps : [],
+                  tips: d.tips || ''
+                };
+              });
+              state.recipes = [...added, ...state.recipes];
+              saveState(); sbUpsertRecipes(added);
+              document.getElementById('raw-recipe-text').value = '';
+              activeRailCat = '想做'; renderShell(); switchTab('menu');
+              return showToast(`🎉 已一次性导入 ${added.length} 道菜并同步到云端！`);
+            }
+          } catch {}
+        }
         const m = raw.match(/\{[\s\S]*\}/);
         if (m) {
           try {
@@ -1771,6 +1808,24 @@
     // =========================================================================
     // 10. HELPERS & INIT
     // =========================================================================
+    let lightboxRecipeId = '';
+    function openLightbox(id) {
+      const r = state.recipes.find(x => x.id === id); if (!r) return;
+      lightboxRecipeId = id;
+      document.getElementById('lightbox-img').src = getDishCover(r);
+      document.getElementById('lightbox-caption').textContent = r.name;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+    }
+    function openRecipeFromLightbox() {
+      const id = lightboxRecipeId;
+      closeLightbox();
+      if (id) openDetailSheet(id);
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
     function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
