@@ -55,8 +55,8 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 13px 6px;
-      font-size: 12px;
+      padding: 10px 5px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--label-2);
       cursor: pointer;
@@ -98,6 +98,46 @@
       right: 14px;
       height: 0.5px;
       background: var(--sep);
+    }
+
+    /* Wishlist (待解锁) Thumbnail Visual Distinction */
+    .dish-thumb-locked {
+      box-shadow: inset 0 0 0 1.5px rgba(255, 107, 74, 0.32);
+    }
+    .dish-thumb-locked img {
+      filter: grayscale(40%) saturate(72%) brightness(1.02) contrast(0.95);
+      opacity: 0.88;
+    }
+    .dish-thumb-locked::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1.5px dashed rgba(255, 107, 74, 0.48);
+      background: linear-gradient(180deg, rgba(247, 246, 242, 0.05) 38%, rgba(29, 26, 23, 0.34) 100%);
+      pointer-events: none;
+    }
+    .dish-lock-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(29, 26, 23, 0.70);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #FFF8F0;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     /* iOS Inset Groups & Controls */
@@ -291,13 +331,14 @@
             <div class="grid grid-cols-2 gap-2">
               <input id="sr-name" required placeholder="菜名" class="ios-input px-3 py-2 text-sm font-semibold" />
               <select id="sr-category" class="ios-input px-3 py-2 text-sm">
-                <option value="纯荤">🥩 纯荤</option>
-                <option value="半荤">🍳 半荤</option>
-                <option value="素菜">🥦 素菜</option>
-                <option value="炸锅烤箱">🍟 炸锅烤箱</option>
-                <option value="汤羹">🍲 汤羹</option>
-                <option value="主食">🍜 主食</option>
-                <option value="甜品">🍮 甜品</option>
+                <option value="硬菜大荤">🥩 硬菜大荤</option>
+                <option value="家常小炒">🥘 家常小炒</option>
+                <option value="素菜时蔬">🥬 素菜时蔬</option>
+                <option value="凉菜沙拉">🥗 凉菜沙拉</option>
+                <option value="炸锅快手">🍟 炸锅快手</option>
+                <option value="汤羹锅物">🍲 汤羹锅物</option>
+                <option value="懒人主食">🍜 懒人主食</option>
+                <option value="甜品解馋">🍮 甜品解馋</option>
               </select>
             </div>
             <select id="sr-status" class="ios-input w-full px-3 py-2 text-xs">
@@ -322,13 +363,14 @@
             <div class="ios-row">
               <span class="text-sm font-medium w-16">分类</span>
               <select id="ef-category" class="bg-transparent text-sm text-right outline-none" style="color: var(--label-2);">
-                <option value="纯荤">纯荤</option>
-                <option value="半荤">半荤</option>
-                <option value="素菜">素菜</option>
-                <option value="炸锅烤箱">炸锅烤箱</option>
-                <option value="汤羹">汤羹</option>
-                <option value="主食">主食</option>
-                <option value="甜品">甜品</option>
+                <option value="硬菜大荤">硬菜大荤</option>
+                <option value="家常小炒">家常小炒</option>
+                <option value="素菜时蔬">素菜时蔬</option>
+                <option value="凉菜沙拉">凉菜沙拉</option>
+                <option value="炸锅快手">炸锅快手</option>
+                <option value="汤羹锅物">汤羹锅物</option>
+                <option value="懒人主食">懒人主食</option>
+                <option value="甜品解馋">甜品解馋</option>
               </select>
             </div>
             <div class="ios-row">
@@ -621,25 +663,29 @@
 
     const RAIL_CATS = [
       { id: '招牌', icon: '🔥', label: '招牌' },
-      { id: '纯荤', icon: '🥩', label: '纯荤' },
-      { id: '半荤', icon: '🍳', label: '半荤' },
-      { id: '素菜', icon: '🥦', label: '素菜' },
-      { id: '炸锅烤箱', icon: '🍟', label: '炸锅烤箱' },
-      { id: '汤羹', icon: '🍲', label: '汤羹' },
-      { id: '主食', icon: '🍜', label: '主食' },
-      { id: '甜品', icon: '🍮', label: '甜品' },
+      { id: '硬菜大荤', icon: '🥩', label: '硬菜大荤' },
+      { id: '家常小炒', icon: '🥘', label: '家常小炒' },
+      { id: '素菜时蔬', icon: '🥬', label: '素菜时蔬' },
+      { id: '凉菜沙拉', icon: '🥗', label: '凉菜沙拉' },
+      { id: '炸锅快手', icon: '🍟', label: '炸锅快手' },
+      { id: '汤羹锅物', icon: '🍲', label: '汤羹锅物' },
+      { id: '懒人主食', icon: '🍜', label: '懒人主食' },
+      { id: '甜品解馋', icon: '🍮', label: '甜品解馋' },
       { id: '想做', icon: '🌟', label: '想做' },
       { id: '全部', icon: '📋', label: '全部' }
     ];
 
+    const VALID_CATS = ['硬菜大荤', '家常小炒', '素菜时蔬', '凉菜沙拉', '炸锅快手', '汤羹锅物', '懒人主食', '甜品解馋'];
+
     const CAT_MAP_NORMALIZE = {
-      '荤菜硬菜': '纯荤', '荤菜': '纯荤',
-      '下饭快手': '半荤', '快手': '半荤',
-      '清爽素菜': '素菜',
-      '暖心汤羹': '汤羹',
-      '主食面点': '主食',
-      '甜品饮品': '甜品',
-      '空气炸锅': '炸锅烤箱', '烤箱': '炸锅烤箱'
+      '纯荤': '硬菜大荤', '荤菜硬菜': '硬菜大荤', '荤菜': '硬菜大荤', '硬菜': '硬菜大荤',
+      '半荤': '家常小炒', '下饭快手': '家常小炒', '快手': '家常小炒', '小炒': '家常小炒',
+      '素菜': '素菜时蔬', '清爽素菜': '素菜时蔬', '时蔬': '素菜时蔬',
+      '凉菜': '凉菜沙拉', '凉拌': '凉菜沙拉', '沙拉': '凉菜沙拉',
+      '炸锅烤箱': '炸锅快手', '空气炸锅': '炸锅快手', '烤箱': '炸锅快手',
+      '汤羹': '汤羹锅物', '暖心汤羹': '汤羹锅物', '汤': '汤羹锅物',
+      '主食': '懒人主食', '主食面点': '懒人主食',
+      '甜品': '甜品解馋', '甜品饮品': '甜品解馋'
     };
 
     const DEFAULT_PROFILE = {
@@ -649,63 +695,63 @@
 
     const DEFAULT_RECIPES = [
       {
-        id: 'r1', name: '招牌番茄炒蛋', category: '半荤', status: 'wishlist', fav: false,
+        id: 'r1', name: '招牌番茄炒蛋', category: '家常小炒', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'tomato-egg', photo: '',
         ingredients: ['熟透番茄 2个', '鸡蛋 3个', '小葱 1根', '番茄酱 1勺', '白糖 半勺', '盐 适量'],
         steps: ['番茄划十字开水烫30秒剥皮切块。', '鸡蛋加少许盐打散，热油炒至蓬松盛出。', '留底油炒番茄，加1勺番茄酱和半勺糖炒出沙。', '倒回鸡蛋裹满汤汁，撒葱花出锅。'],
         tips: '出锅前沿锅边淋两勺热水，汤汁拌米饭超香！'
       },
       {
-        id: 'r2', name: '秘制可乐鸡翅', category: '纯荤', status: 'wishlist', fav: false,
+        id: 'r2', name: '秘制可乐鸡翅', category: '硬菜大荤', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'cola-wings', photo: '',
         ingredients: ['鸡中翅 10个', '可乐 1罐', '姜片 4片', '生抽 2勺', '老抽 半勺', '白芝麻 少许'],
         steps: ['鸡翅划两刀，冷水加姜片料酒焯水2分钟洗净。', '热锅少油把鸡翅煎到两面金黄微焦。', '淋生抽老抽上色，倒入整罐可乐中小火炖15分钟。', '大火收汁至浓稠亮泽，撒白芝麻装盘。'],
         tips: '一定要用含糖可乐，收汁才会亮晶晶不发苦。'
       },
       {
-        id: 'r3', name: '脆嫩蒜蓉西兰花', category: '素菜', status: 'wishlist', fav: false,
+        id: 'r3', name: '脆嫩蒜蓉西兰花', category: '素菜时蔬', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'broccoli', photo: '',
         ingredients: ['西兰花 1颗', '大蒜 5瓣', '蚝油 1勺', '盐 适量'],
         steps: ['西兰花切小朵盐水泡5分钟，大蒜剁成蒜末。', '开水加盐和几滴油焯烫1分钟捞出沥干。', '热油爆香蒜末，下西兰花淋1勺蚝油快炒出锅。'],
         tips: '焯水滴几滴油，颜色像卡通画一样翠绿。'
       },
       {
-        id: 'r4', name: '外婆红烧肉', category: '纯荤', status: 'wishlist', fav: false,
+        id: 'r4', name: '外婆红烧肉', category: '硬菜大荤', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'braised-pork', photo: '',
         ingredients: ['五花肉 500g', '冰糖 20g', '葱姜 适量', '八角 2颗', '生抽 2勺', '老抽 1勺'],
         steps: ['五花肉切块冷水焯水，温水洗净控干。', '小火把冰糖炒成枣红色糖浆，下肉煸炒上色。', '加葱姜八角、生抽老抽翻炒，加热水没过肉。', '盖盖小火慢炖45分钟，最后大火收汁出锅。'],
         tips: '炖肉一定要加开水，肉质才不会柴。'
       },
       {
-        id: 'r5', name: '玉米胡萝卜排骨汤', category: '汤羹', status: 'wishlist', fav: false,
+        id: 'r5', name: '玉米胡萝卜排骨汤', category: '汤羹锅物', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'corn-soup', photo: '',
         ingredients: ['玉米 1根', '胡萝卜 1根', '排骨 400g', '姜片 3片', '盐 适量'],
         steps: ['排骨冷水焯出血沫洗净，玉米胡萝卜切块。', '砂锅加热水、排骨、姜片小火炖25分钟。', '放入玉米胡萝卜再炖20分钟，出锅前加盐调味。'],
         tips: '关火前再放盐，汤更清甜排骨更嫩。'
       },
       {
-        id: 'r6', name: '下饭麻婆豆腐', category: '半荤', status: 'wishlist', fav: false,
+        id: 'r6', name: '下饭麻婆豆腐', category: '家常小炒', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'mapo-tofu', photo: '',
         ingredients: ['嫩豆腐 1盒', '肉末 80g', '郫县豆瓣酱 1勺', '花椒粉 少许', '水淀粉 3勺'],
         steps: ['嫩豆腐切块，淡盐水焯1分钟不易碎。', '炒散肉末，下豆瓣酱蒜末炒出红油。', '加半碗水煮沸，轻推入豆腐炖3分钟。', '分次淋水淀粉勾芡，撒花椒粉和葱花。'],
         tips: '用锅铲背面轻推豆腐，不容易碎。'
       },
       {
-        id: 'r7', name: '深夜葱油拌面', category: '主食', status: 'wishlist', fav: false,
+        id: 'r7', name: '深夜葱油拌面', category: '懒人主食', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'noodles', photo: '',
         ingredients: ['细挂面 2人份', '小葱 1把', '生抽 3勺', '老抽 1勺', '白糖 1勺', '荷包蛋 2个'],
         steps: ['小葱擦干切段；生抽老抽白糖提前调碗汁。', '冷油小火慢熬葱段至焦黄捞出。', '倒入碗汁冒泡10秒关火即成葱油酱。', '煮面沥干浇葱油，盖溏心荷包蛋开拌。'],
         tips: '多熬点装玻璃瓶冷藏，加班回家5分钟吃上！'
       },
       {
-        id: 'r9', name: '空气炸锅蒜蓉烤虾', category: '炸锅烤箱', status: 'wishlist', fav: false,
+        id: 'r9', name: '空气炸锅蒜蓉烤虾', category: '炸锅快手', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'shrimp', photo: '',
         ingredients: ['基围虾 12只', '大蒜 1整头', '生抽 2勺', '蚝油 1勺', '食用油 2勺', '小葱 少许'],
         steps: ['大虾开背去虾线擦干水分，铺在空气炸锅锡纸盘里。', '蒜末加生抽、蚝油、食用油拌成蒜蓉酱铺在虾背上。', '空气炸锅 180°C 烤 10-12 分钟，出锅撒葱花！'],
         tips: '零油烟免看火，懒人下班 15 分钟就能吃上大餐！'
       },
       {
-        id: 'r8', name: '焦糖布丁', category: '甜品', status: 'wishlist', fav: false,
+        id: 'r8', name: '焦糖布丁', category: '甜品解馋', status: 'wishlist', fav: false,
         cookedCount: 0, sticker: 'pudding', photo: '',
         ingredients: ['纯牛奶 250ml', '鸡蛋 2个', '白砂糖 45g', '淡奶油 50ml'],
         steps: ['25g糖小火熬成琥珀焦糖倒杯底。', '温牛奶融化余糖，加蛋液奶油拌匀过筛。', '倒杯中水浴150°C烤35分钟（或小火蒸15分钟）。', '冷藏2小时倒扣脱模。'],
@@ -714,7 +760,7 @@
     ];
 
     const DEMO_RECIPE = {
-      name: '冰糖糖醋小排', category: '纯荤', sticker: 'braised-pork',
+      name: '冰糖糖醋小排', category: '硬菜大荤', sticker: 'braised-pork',
       ingredients: ['猪小排 500g', '冰糖 30g', '香醋 4勺', '生抽 2勺', '料酒 1勺', '白芝麻 1勺'],
       steps: ['小排冷水加姜片料酒焯水，温水洗净沥干。', '按 1料酒:2生抽:3糖:4醋:5水 调好糖醋汁。', '煎至微黄倒糖醋汁小火焖25分钟。', '大火收汁红亮，出锅前补半勺香醋撒芝麻。'],
       tips: '出锅前补半勺醋香味瞬间翻倍！'
@@ -747,7 +793,7 @@
     let selectedSticker = 'bento', uploadedRecipePhoto = '', uploadedScanBase64 = '';
     let latestReceiptText = '';
 
-    function normalizeCat(c) { return CAT_MAP_NORMALIZE[c] || c || '半荤'; }
+    function normalizeCat(c) { return CAT_MAP_NORMALIZE[c] || c || '家常小炒'; }
 
     function loadState() {
       try {
@@ -926,8 +972,9 @@
 
         return `
           <div onclick="openDetailSheet('${r.id}')" class="dish-row">
-            <div onclick="event.stopPropagation(); openLightbox('${r.id}')" title="点击放大查看图片" class="relative w-[86px] h-[86px] rounded-xl overflow-hidden shrink-0 cursor-zoom-in active:scale-95 transition-transform" style="background: var(--fill);">
+            <div onclick="event.stopPropagation(); openLightbox('${r.id}')" title="点击放大查看图片" class="relative w-[86px] h-[86px] rounded-xl overflow-hidden shrink-0 cursor-zoom-in active:scale-95 transition-transform ${r.status === 'wishlist' ? 'dish-thumb-locked' : ''}" style="background: var(--fill);">
               <img src="${getDishCover(r)}" alt="${escapeHtml(r.name)}" class="w-full h-full object-cover" />
+              ${r.status === 'wishlist' ? '<span class="dish-lock-pill">🔒 待解锁</span>' : ''}
             </div>
             <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
               <div>
@@ -963,9 +1010,9 @@
       const used = new Set();
       const picks = [];
       for (const grp of [
-        pool.filter(r => r.category === '纯荤' || r.category === '炸锅烤箱'),
-        pool.filter(r => r.category === '半荤' || r.category === '素菜'),
-        pool.filter(r => r.category === '汤羹' || r.category === '主食')
+        pool.filter(r => r.category === '硬菜大荤' || r.category === '炸锅快手'),
+        pool.filter(r => r.category === '家常小炒' || r.category === '素菜时蔬' || r.category === '凉菜沙拉'),
+        pool.filter(r => r.category === '汤羹锅物' || r.category === '懒人主食')
       ]) {
         const c = pick(grp.filter(x => !used.has(x.id))) || pick(pool.filter(x => !used.has(x.id)));
         if (c) { picks.push(c); used.add(c.id); }
@@ -1127,7 +1174,10 @@
       document.getElementById('detail-body').innerHTML = `
         <div class="space-y-4">
           <div class="flex items-center gap-3.5 pr-8">
-            <img onclick="openLightbox('${r.id}')" title="点击放大查看图片" src="${getDishCover(r)}" class="rounded-2xl object-cover shrink-0 cursor-zoom-in active:scale-95 transition-transform" style="width:72px;height:72px;" />
+            <div onclick="openLightbox('${r.id}')" title="点击放大查看图片" class="relative rounded-2xl overflow-hidden shrink-0 cursor-zoom-in active:scale-95 transition-transform ${r.status === 'wishlist' ? 'dish-thumb-locked' : ''}" style="width:72px;height:72px;background:var(--fill);">
+              <img src="${getDishCover(r)}" alt="${escapeHtml(r.name)}" class="w-full h-full object-cover" />
+              ${r.status === 'wishlist' ? '<span class="dish-lock-pill">🔒 待解锁</span>' : ''}
+            </div>
             <div class="min-w-0 flex-1">
               <h2 class="text-lg font-bold truncate">${escapeHtml(r.name)}</h2>
               <p class="text-xs mt-0.5" style="color: var(--label-2);">${escapeHtml(r.category)} · ${r.status==='wishlist' ? '想做待解锁' : '已解锁'}</p>
@@ -1231,7 +1281,7 @@
     }
 
     function copyGeminiPrompt() {
-      const p = `请根据我发给你的菜名、成品图或菜谱截图（如果只给了菜名或成品图，请先搜索一份最适合两人居家制作、零失败的家常做法），仅返回纯 JSON（如果有多道菜请返回 JSON 数组），方便一键导入「901小灶」：\n{"name":"菜名","category":"从[纯荤,半荤,素菜,炸锅烤箱,汤羹,主食,甜品]中选一个","ingredients":["主要食材 用量","调料 用量"],"steps":["步骤1","步骤2","步骤3"],"tips":"一句话避坑小贴士"}`;
+      const p = `请根据我发给你的菜名、成品图或菜谱截图（如果只给了菜名或成品图，请先搜索一份最适合两人居家制作、零失败的家常做法），仅返回纯 JSON（如果有多道菜请返回 JSON 数组），方便一键导入「901小灶」：\n{"name":"菜名","category":"从[硬菜大荤,家常小炒,素菜时蔬,凉菜沙拉,炸锅快手,汤羹锅物,懒人主食,甜品解馋]中选一个","ingredients":["主要食材 用量","调料 用量"],"steps":["步骤1","步骤2","步骤3"],"tips":"一句话避坑小贴士"}`;
       copyToClipboard(p, '已复制提示词！发菜名或截图给 Gemini 即可自动搜做法');
     }
 
@@ -1262,7 +1312,7 @@
             if (Array.isArray(arr) && arr.length > 1 && arr[0].name) {
               const added = arr.filter(x => x && x.name).map((d, i) => {
                 const cat = normalizeCat(d.category);
-                const validCat = ['纯荤','半荤','素菜','炸锅烤箱','汤羹','主食','甜品'].includes(cat) ? cat : '半荤';
+                const validCat = VALID_CATS.includes(cat) ? cat : '家常小炒';
                 return {
                   id: 'r_' + (Date.now() + i), name: String(d.name).trim(),
                   category: validCat, status: 'wishlist', fav: false, cookedCount: 0,
@@ -1296,7 +1346,7 @@
           else if (l.length < 26 && /[克g勺个根瓣把盒ml]/.test(l)) ings.push(l);
           else steps.push(l);
         });
-        populateScanForm({ name, category: '半荤', ingredients: ings.length ? ings : ['主料 适量'], steps: steps.length ? steps : ['按原菜谱烹制'], tips: '' }, '文本已拆解');
+        populateScanForm({ name, category: '家常小炒', ingredients: ings.length ? ings : ['主料 适量'], steps: steps.length ? steps : ['按原菜谱烹制'], tips: '' }, '文本已拆解');
         return;
       }
       if (uploadedScanBase64) {
@@ -1314,7 +1364,7 @@
     async function callVisionAI(dataUrl) {
       const b64 = dataUrl.split(',')[1], mime = dataUrl.match(/^data:(.*?);/)?.[1] || 'image/jpeg';
       const url = state.settings.aiUrl.trim(), key = state.settings.aiKey.trim(), model = state.settings.aiModel.trim();
-      const prompt = `识别菜谱截图返回纯JSON：{"name":"","category":"纯荤|半荤|素菜|炸锅烤箱|汤羹|主食|甜品","ingredients":[],"steps":[],"tips":""}`;
+      const prompt = `识别菜谱截图返回纯JSON：{"name":"","category":"硬菜大荤|家常小炒|素菜时蔬|凉菜沙拉|炸锅快手|汤羹锅物|懒人主食|甜品解馋","ingredients":[],"steps":[],"tips":""}`;
       let txt = '';
       if (state.settings.aiPreset === 'gemini' || url.includes('generativelanguage')) {
         const res = await fetch(`${url}${url.includes('?')?'&':'?'}key=${encodeURIComponent(key)}`, {
@@ -1335,7 +1385,7 @@
     }
 
     function guessSticker(cat) {
-      return ({ '纯荤': 'braised-pork', '半荤': 'tomato-egg', '素菜': 'broccoli', '炸锅烤箱': 'shrimp', '汤羹': 'corn-soup', '主食': 'noodles', '甜品': 'pudding' })[normalizeCat(cat)] || 'bento';
+      return ({ '硬菜大荤': 'braised-pork', '家常小炒': 'tomato-egg', '素菜时蔬': 'broccoli', '凉菜沙拉': 'broccoli', '炸锅快手': 'shrimp', '汤羹锅物': 'corn-soup', '懒人主食': 'noodles', '甜品解馋': 'pudding' })[normalizeCat(cat)] || 'bento';
     }
 
     function populateScanForm(d, msg) {
@@ -1343,7 +1393,7 @@
       document.getElementById('scan-status').textContent = msg;
       const cat = normalizeCat(d.category);
       document.getElementById('sr-name').value = d.name || '';
-      document.getElementById('sr-category').value = ['纯荤','半荤','素菜','炸锅烤箱','汤羹','主食','甜品'].includes(cat) ? cat : '半荤';
+      document.getElementById('sr-category').value = VALID_CATS.includes(cat) ? cat : '家常小炒';
       document.getElementById('sr-status').value = 'wishlist';
       document.getElementById('sr-ingredients').value = (d.ingredients || []).join('\n');
       document.getElementById('sr-steps').value = (d.steps || []).join('\n');
@@ -1813,7 +1863,7 @@
       const r = state.recipes.find(x => x.id === id); if (!r) return;
       lightboxRecipeId = id;
       document.getElementById('lightbox-img').src = getDishCover(r);
-      document.getElementById('lightbox-caption').textContent = r.name;
+      document.getElementById('lightbox-caption').textContent = r.status === 'wishlist' ? `${r.name} · 🔒 待解锁` : r.name;
       document.getElementById('lightbox').classList.remove('hidden');
     }
     function closeLightbox() {
