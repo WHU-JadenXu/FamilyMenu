@@ -365,6 +365,17 @@
                 <option value="cooked">已解锁</option>
               </select>
             </div>
+            <div class="ios-row">
+              <span class="text-sm font-medium w-16">份数</span>
+              <select id="ef-servings" class="bg-transparent text-sm text-right outline-none" style="color: var(--label-2);">
+                <option value="1">约 1 人份</option>
+                <option value="2" selected>约 2 人份</option>
+                <option value="3">约 3 人份</option>
+                <option value="4">约 4 人份</option>
+                <option value="5">约 5 人份</option>
+                <option value="6">约 6 人份</option>
+              </select>
+            </div>
           </div>
 
           <div class="ios-card p-3.5 space-y-2.5">
@@ -778,7 +789,35 @@
     let selectedSticker = 'bento', uploadedRecipePhoto = '', uploadedScanBase64 = '';
     let latestReceiptText = '';
 
+    let sbHasServingsCol = false;
+    const DEFAULT_SERVINGS_MAP = {
+      // 1人份（单人主食/单人甜品/单块排类）
+      r_ciabatta_roujiamo: 1,
+      r_matcha_blueberry_yogurt: 1,
+      r_mashed_potato_rice: 1,
+      r_fried_pork_chop: 1,
+      r_red_bean_taro_milk: 1,
+      xx6: 1,
+      // 3人份（500g主料硬菜/加料大锅半成品）
+      hm1: 3,
+      hm2: 3,
+      r_sweet_sour_ribs: 3,
+      r_braised_pork_belly: 3,
+      r_tomato_beef_brisket: 3,
+      r_chongqing_spicy_chicken: 3,
+      r_steamed_pork_ribs_rice: 3,
+      // 4人份（600g肉大锅炖菜）
+      r_dapanji: 4,
+      r_braised_lamb_stew: 4
+      // 其余常规家常菜/快手菜/双人主食默认 2人份
+    };
+
     function normalizeCat(c) { return CAT_MAP_NORMALIZE[c] || c || '家常小炒'; }
+    function normalizeServings(v, id) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 1) return Math.round(n);
+      return (id && DEFAULT_SERVINGS_MAP[id]) || 2;
+    }
 
     function loadState() {
       try {
@@ -788,7 +827,7 @@
           state.profile = { ...DEFAULT_PROFILE, ...(p.profile || {}) };
           if (state.profile.kitchenName === '喵呜小灶' || state.profile.kitchenName === '嗡嗡小灶') state.profile.kitchenName = '901小灶';
           if (Array.isArray(p.recipes) && p.recipes.length) {
-            state.recipes = p.recipes.map(r => ({ ...r, category: normalizeCat(r.category) }));
+            state.recipes = p.recipes.map(r => ({ ...r, category: normalizeCat(r.category), servings: normalizeServings(r.servings, r.id) }));
           }
           state.orders = Array.isArray(p.orders) ? p.orders : [];
           state.customGroceries = Array.isArray(p.customGroceries) ? p.customGroceries : [];
@@ -951,9 +990,10 @@
       wrap.innerHTML = list.map(r => {
         const picked = !!cart[r.id];
         const subLine = getMainIngredientsText(r);
+        const servingsText = `约 ${normalizeServings(r.servings, r.id)} 人份`;
         const metaLine = r.status === 'wishlist'
-          ? `<span class="text-[11px] font-semibold" style="color: var(--accent);">想做待解锁</span>`
-          : `<span class="text-[11px] font-medium" style="color: var(--label-2);">已解锁</span>`;
+          ? `<span class="text-[11px] font-semibold" style="color: var(--accent);">想做待解锁</span><span class="text-[11px] mx-1" style="color: var(--label-3);">·</span><span class="text-[11px]" style="color: var(--label-3);">${servingsText}</span>`
+          : `<span class="text-[11px] font-medium" style="color: var(--label-2);">已解锁</span><span class="text-[11px] mx-1" style="color: var(--label-3);">·</span><span class="text-[11px]" style="color: var(--label-3);">${servingsText}</span>`;
 
         return `
           <div onclick="openDetailSheet('${r.id}')" class="dish-row">
@@ -1155,6 +1195,7 @@
     function renderDetailSheet() {
       const r = state.recipes.find(x => x.id === detailId); if (!r) return;
       const picked = !!cart[r.id];
+      const servingsText = `约 ${normalizeServings(r.servings, r.id)} 人份`;
 
       document.getElementById('detail-body').innerHTML = `
         <div class="space-y-4">
@@ -1165,7 +1206,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <h2 class="text-lg font-bold truncate">${escapeHtml(r.name)}</h2>
-              <p class="text-xs mt-0.5" style="color: var(--label-2);">${escapeHtml(r.category)} · ${r.status==='wishlist' ? '想做待解锁' : '已解锁'}</p>
+              <p class="text-xs mt-0.5" style="color: var(--label-2);">${escapeHtml(r.category)} · ${r.status==='wishlist' ? '想做待解锁' : '已解锁'} · ${servingsText}</p>
               ${!guestMode ? `
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
                   <button onclick="toggleStatus('${r.id}')" class="btn-gray px-2.5 py-1 text-[11px]">${r.status==='wishlist' ? '✅ 标记已解锁' : '🌟 改回想做'}</button>
@@ -1181,7 +1222,7 @@
           <div class="space-y-4">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold" style="color: var(--label-2);">所需食材</span>
+                <span class="text-xs font-semibold" style="color: var(--label-2);">所需食材 <span class="font-normal" style="color: var(--label-3);">（${servingsText}）</span></span>
                 <button onclick="copyTextList(${JSON.stringify(r.ingredients||[]).replace(/"/g,'&quot;')})" class="text-xs font-semibold" style="color: var(--accent);">复制食材</button>
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -1301,6 +1342,7 @@
                 return {
                   id: 'r_' + (Date.now() + i), name: String(d.name).trim(),
                   category: validCat, status: 'wishlist', fav: false, cookedCount: 0,
+                  servings: normalizeServings(d.servings),
                   sticker: d.sticker || guessSticker(validCat), photo: '',
                   ingredients: Array.isArray(d.ingredients) ? d.ingredients : [],
                   steps: Array.isArray(d.steps) ? d.steps : [],
@@ -1384,6 +1426,7 @@
       document.getElementById('sr-steps').value = (d.steps || []).join('\n');
       document.getElementById('sr-tips').value = d.tips || '';
       window._scannedSticker = d.sticker || guessSticker(cat);
+      window._scannedServings = normalizeServings(d.servings);
     }
 
     function saveScannedRecipe(e) {
@@ -1393,6 +1436,7 @@
       const r = {
         id: 'r_' + Date.now(), name: document.getElementById('sr-name').value.trim(),
         category: cat, status: st, fav: false, cookedCount: st === 'cooked' ? 1 : 0,
+        servings: normalizeServings(window._scannedServings),
         sticker: window._scannedSticker || guessSticker(cat), photo: '',
         ingredients: document.getElementById('sr-ingredients').value.split('\n').map(s=>s.trim()).filter(Boolean),
         steps: document.getElementById('sr-steps').value.split('\n').map(s=>s.replace(/^\d+[\.、\s]+/,'').trim()).filter(Boolean),
@@ -1437,6 +1481,7 @@
       document.getElementById('ef-name').value = r.name;
       document.getElementById('ef-category').value = normalizeCat(r.category);
       document.getElementById('ef-status').value = r.status;
+      document.getElementById('ef-servings').value = String(normalizeServings(r.servings, r.id));
       document.getElementById('ef-ingredients').value = (r.ingredients || []).join('\n');
       document.getElementById('ef-steps').value = (r.steps || []).join('\n');
       document.getElementById('ef-tips').value = r.tips || '';
@@ -1448,6 +1493,7 @@
     function resetManualForm() {
       document.getElementById('add-manual').reset();
       document.getElementById('ef-id').value = '';
+      document.getElementById('ef-servings').value = '2';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
       clearRecipePhoto(); selectedSticker = 'bento'; renderStickerPicker();
     }
@@ -1458,10 +1504,12 @@
       const ex = id ? state.recipes.find(x => x.id === id) : null;
       const st = document.getElementById('ef-status').value;
       const cat = document.getElementById('ef-category').value;
+      const servings = normalizeServings(document.getElementById('ef-servings')?.value, id);
       const obj = {
         id: id || ('r_' + Date.now()), name: document.getElementById('ef-name').value.trim(),
         category: cat, status: st, fav: ex ? !!ex.fav : false,
         cookedCount: ex ? ex.cookedCount : (st === 'cooked' ? 1 : 0),
+        servings,
         sticker: selectedSticker, photo: uploadedRecipePhoto,
         ingredients: document.getElementById('ef-ingredients').value.split('\n').map(s=>s.trim()).filter(Boolean),
         steps: document.getElementById('ef-steps').value.split('\n').map(s=>s.replace(/^\d+[\.、\s]+/,'').trim()).filter(Boolean),
@@ -1696,20 +1744,23 @@
       return h;
     }
 
-    function toDbRecipe(r) {
-      return {
+    function toDbRecipe(r, includeServings = sbHasServingsCol) {
+      const row = {
         id: r.id, name: r.name, category: normalizeCat(r.category),
         status: r.status || 'wishlist', fav: !!r.fav, cooked_count: Number(r.cookedCount) || 0,
         sticker: r.sticker || 'bento', photo: r.photo || '',
         ingredients: r.ingredients || [], steps: r.steps || [], tips: r.tips || '',
         updated_at: new Date().toISOString()
       };
+      if (includeServings) row.servings = normalizeServings(r.servings, r.id);
+      return row;
     }
 
     function fromDbRecipe(row) {
       return {
         id: row.id, name: row.name, category: normalizeCat(row.category),
         status: row.status || 'wishlist', fav: !!row.fav, cookedCount: Number(row.cooked_count) || 0,
+        servings: normalizeServings(row.servings, row.id),
         sticker: row.sticker || 'bento', photo: row.photo || '',
         ingredients: Array.isArray(row.ingredients) ? row.ingredients : [],
         steps: Array.isArray(row.steps) ? row.steps : [],
@@ -1735,11 +1786,19 @@
     async function sbUpsertRecipes(list) {
       const cfg = getSupabaseCfg(); if (!cfg || !list.length) return;
       try {
-        await fetch(`${cfg.url}/rest/v1/recipes`, {
+        const res = await fetch(`${cfg.url}/rest/v1/recipes`, {
           method: 'POST',
           headers: sbHeaders(cfg.key, { 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify(list.map(toDbRecipe))
+          body: JSON.stringify(list.map(r => toDbRecipe(r, sbHasServingsCol)))
         });
+        if (!res.ok && sbHasServingsCol) {
+          sbHasServingsCol = false;
+          await fetch(`${cfg.url}/rest/v1/recipes`, {
+            method: 'POST',
+            headers: sbHeaders(cfg.key, { 'Prefer': 'resolution=merge-duplicates' }),
+            body: JSON.stringify(list.map(r => toDbRecipe(r, false)))
+          });
+        }
       } catch (e) { console.warn('Supabase upsert recipes:', e); }
     }
 
@@ -1793,6 +1852,7 @@
         if (Array.isArray(remoteRecipes) && remoteRecipes.length === 0 && state.recipes.length > 0) {
           await sbUpsertRecipes(state.recipes);
         } else if (Array.isArray(remoteRecipes) && remoteRecipes.length > 0) {
+          sbHasServingsCol = Object.prototype.hasOwnProperty.call(remoteRecipes[0], 'servings');
           state.recipes = remoteRecipes.map(fromDbRecipe);
         }
         if (Array.isArray(remoteOrders)) {
